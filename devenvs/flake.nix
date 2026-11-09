@@ -111,6 +111,16 @@
             uv-fhs
           ]);
 
+        packages.java =
+          packages.default
+          ++ (with pkgs; [
+            openjdk17
+            maven
+            gradle
+            protobuf
+            protoc-gen-grpc-java
+          ]);
+
         packages.rust =
           packages.default
           ++ (with pkgs; [
