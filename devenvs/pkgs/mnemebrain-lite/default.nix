@@ -2,6 +2,7 @@
   lib,
   python3Packages,
   fetchFromGitHub,
+  kuzu,
   withApi ? true,
   withEmbeddings ? true,
   withOpenai ? false,
@@ -30,10 +31,10 @@ python3Packages.buildPythonPackage rec {
     with python3Packages;
     [
       pydantic
-      kuzu
       numpy
       httpx
     ]
+    ++ [ kuzu ]
     ++ lib.optionals withApi [
       fastapi
       uvicorn

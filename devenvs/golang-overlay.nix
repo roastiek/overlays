@@ -1,8 +1,8 @@
 self: super: {
-  go_latest = super.go_1_26;
-  buildGoModule = super.buildGo126Module;
-  buildGoLatestModule = super.buildGo126Module;
-  buildGo125Module = super.buildGo126Module;
+  go_latest = super.go_1_27;
+  buildGoModule = super.buildGo127Module;
+  buildGoLatestModule = super.buildGo127Module;
+  buildGo125Module = super.buildGo127Module;
 
   # delve = super.delve.overrideAttrs (oldAttrs: rec {
   #   version = "1.26.1";

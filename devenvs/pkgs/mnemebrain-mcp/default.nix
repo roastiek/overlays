@@ -18,8 +18,9 @@ python3Packages.buildPythonPackage rec {
 
   build-system = [ python3Packages.hatchling ];
 
+  # mcp 2.x removed FastMCP, which this package imports
   dependencies = with python3Packages; [
-    mcp
+    mcp_1
     httpx
     pydantic
   ];

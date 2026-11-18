@@ -1,0 +1,35 @@
+diff --git a/kuzu-source/third_party/thrift/transport/TTransport.h b/kuzu-source/third_party/thrift/transport/TTransport.h
+index 5ec0357..7cc4254 100644
+--- a/kuzu-source/third_party/thrift/transport/TTransport.h
++++ b/kuzu-source/third_party/thrift/transport/TTransport.h
+@@ -21,6 +21,7 @@
+ #include "Thrift.h"
+ #include "transport/TTransportException.h"
+ #include <memory>
++#include <cstdint>
+ #include <string>
+ 
+ namespace kuzu_apache {
+diff --git a/kuzu-source/third_party/thrift/protocol/TProtocol.h b/kuzu-source/third_party/thrift/protocol/TProtocol.h
+index e9b85c2..8ad9e1d 100644
+--- a/kuzu-source/third_party/thrift/protocol/TProtocol.h
++++ b/kuzu-source/third_party/thrift/protocol/TProtocol.h
+@@ -32,6 +32,7 @@
+ #include "protocol/TProtocolException.h"
+ 
+ #include <memory>
++#include <cstdint>
+ 
+ #ifdef HAVE_NETINET_IN_H
+ #include <netinet/in.h>
+diff --git a/kuzu-source/src/include/common/in_mem_overflow_buffer.h b/kuzu-source/src/include/common/in_mem_overflow_buffer.h
+index 12f89a1..5d35fca 100644
+--- a/kuzu-source/src/include/common/in_mem_overflow_buffer.h
++++ b/kuzu-source/src/include/common/in_mem_overflow_buffer.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <cstdint>
+ #include <iterator>
+ #include <memory>
+ #include <vector>

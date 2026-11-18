@@ -53,7 +53,21 @@
           mnemebrain-mcp
           ;
 
+        vscodePatched = pkgs.vscode.overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
+          postInstall = (old.postInstall or "") + ''
+            app=$out/lib/vscode/resources/app
+            css=$app/out/vs/workbench/workbench.desktop.main.css
+            test -f "$css"
+            echo '* { border-radius: 0 !important; }' >> "$css"
+            # avoid the "installation appears to be corrupt" warning
+            jq 'del(.checksums)' $app/product.json > product.json.tmp
+            mv product.json.tmp $app/product.json
+          '';
+        });
+
         vscode = vscode-with-extensions.override {
+          vscode = vscodePatched;
           vscodeExtensions = (
             with vscode-marketplace-release;
             [
@@ -90,7 +104,7 @@
           buildah
           mnemebrain-mcp
           ast-grep
-          python314Packages.grep-ast
+          # python314Packages.grep-ast
         ]);
 
         packages.go =

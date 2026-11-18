@@ -1,4 +1,6 @@
 self: super: {
+  kuzu = self.python3Packages.callPackage ./pkgs/kuzu { };
+
   uv-fhs =
     let
       uv = self.buildFHSEnv {
@@ -28,6 +30,8 @@ self: super: {
       ];
     };
 
-  mnemebrain-lite = self.callPackage ./pkgs/mnemebrain-lite { };
+  mnemebrain-lite = self.callPackage ./pkgs/mnemebrain-lite {
+    inherit (self) kuzu;
+  };
   mnemebrain-mcp = self.callPackage ./pkgs/mnemebrain-mcp { };
 }
