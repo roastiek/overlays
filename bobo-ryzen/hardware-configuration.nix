@@ -21,6 +21,13 @@
     "amd_pstate=active"
   ];
 
+  boot.lanzaboote = {
+    measuredBoot = {
+      enable = false;
+    };
+  };
+
+
   powerManagement.cpuFreqGovernor = lib.mkDefault "powersave";
 
   fileSystems."/" =
@@ -38,6 +45,7 @@
   fileSystems."/boot" =
     { device = "/dev/disk/by-uuid/DE63-44A2";
       fsType = "vfat";
+      options = [ "fmask=0077" "dmask=0077" ];
     };
 
   fileSystems."/tmp" =
