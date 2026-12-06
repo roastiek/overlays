@@ -30,10 +30,15 @@
     ../modules/nix-index.nix
     ../modules/printing.nix
     ../modules/secure-boot.nix
+    ../modules/sentinelone.nix
     ../modules/snapshots.nix
     ../modules/system-services.nix
     ../modules/users.nix
-    ../modules/work-certs.nix
+    ../privatemodules/work-certs.nix
+  ];
+
+  nixpkgs.overlays = [
+    (import ../privatepkgs)
   ];
 
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
@@ -51,5 +56,21 @@
   ];
 
   networking.wireless.enableHardening = false;
+
+  # Token file is created manually (root-readable); it is only read on the
+  # first start, when /var/lib/sentinelone is empty.
+  services.sentinelone = {
+    enable = true;
+    sentinelOneManagementTokenPath = "/run/secrets/s1_mgmt_token";
+  };
+
+  # Show the boot menu briefly (boot-splash.nix sets 0, which hides it).
+  boot.loader.timeout = lib.mkForce 2;
+
+  # Boot entry without SentinelOne. Pick it from the boot menu; do not switch
+  # to it at runtime, since the agent refuses manual stop.
+  specialisation.no-s1.configuration = {
+    services.sentinelone.enable = lib.mkForce false;
+  };
 
 }

@@ -432,4 +432,12 @@ rec {
   #   };
   # });
 
+  sentinelagent = self.callPackage ./sentinelagent { };
+
+  networkmanager-openconnect = super.networkmanager-openconnect.overrideAttrs (oldAttrs: {
+    patches = (oldAttrs.patches or [ ]) ++ [
+      ./networkmanager-openconnect/csd-wrapper.patch
+    ];
+  });
+
 }

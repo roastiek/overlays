@@ -1,0 +1,51 @@
+diff -ur NetworkManager-openconnect-1.2.10.orig/src/nm-openconnect-service.c NetworkManager-openconnect-1.2.10/src/nm-openconnect-service.c
+--- NetworkManager-openconnect-1.2.10.orig/src/nm-openconnect-service.c	2023-05-10 12:10:35.000000000 +0200
++++ NetworkManager-openconnect-1.2.10/src/nm-openconnect-service.c	2026-08-31 22:20:22.945594387 +0200
+@@ -548,23 +548,34 @@
+ 	props_csd_enable = nm_setting_vpn_get_data_item (s_vpn, NM_OPENCONNECT_KEY_CSD_ENABLE);
+ 	props_csd_wrapper = nm_setting_vpn_get_data_item (s_vpn, NM_OPENCONNECT_KEY_CSD_WRAPPER);
+ 	if (props_csd_enable && !strcmp (props_csd_enable, "yes") && props_csd_wrapper) {
+-		/* TODO: disable passing the script to openconnect.
+-		 *
+-		 * As we have priv->tun_name, openconnect will run as an unprivileged user NM_OPENCONNECT_USER.
+-		 * However, it is still not safe to run untrusted scripts provided by the user.
+-		 *
+-		 * This needs a different solution, for now, just log a warning. */
+-		if (FALSE && priv->tun_name) {
+-			/* Replicate the CSD parameters used in the authentication phase, for
+-			   supported protocols which may need to invoke the security trojan ("CSD")
+-			   in the tunnel/connection phase. */
++		const char *os_user_name = NULL;
++		const char *ptype, *pitem, *detail;
++		guint32 n_perms = nm_setting_connection_get_num_permissions (s_con);
++		guint32 n_user_perms = 0;
++		guint32 i;
++		struct passwd *vpn_pw;
++
++		for (i = 0; i < n_perms; i++) {
++			ptype = NULL; pitem = NULL; detail = NULL;
++			if (nm_setting_connection_get_permission (s_con, i, &ptype, &pitem, &detail)
++			    && g_strcmp0 (ptype, "user") == 0 && pitem) {
++				os_user_name = pitem;
++				n_user_perms++;
++			}
++		}
++
++		/* Only allow CSD wrapper when the connection belongs to exactly one user,
++		 * so we know unambiguously which user to pass as --csd-user. */
++		vpn_pw = (n_user_perms == 1) ? getpwnam (os_user_name) : NULL;
++
++		if (vpn_pw) {
+ 			g_ptr_array_add (openconnect_argv, (gpointer) "--csd-wrapper");
+ 			g_ptr_array_add (openconnect_argv, (gpointer) props_csd_wrapper);
+ 			g_ptr_array_add (openconnect_argv, (gpointer) "--csd-user");
+-			g_ptr_array_add (openconnect_argv, (gpointer) nm_sprintf_buf (csd_user_arg, "%d", gl.tun_owner));
++			g_ptr_array_add (openconnect_argv, (gpointer) nm_sprintf_buf (csd_user_arg, "%d", vpn_pw->pw_uid));
+ 		} else {
+-			_LOGW ("openconnect won't call csd-wrapper script because it cannot drop privileges to user \"%s\"",
+-			       NM_OPENCONNECT_USER);
++			_LOGW ("openconnect won't call csd-wrapper script: connection must have exactly one user permission (found %u)",
++			       n_user_perms);
+ 		}
+ 	}
+ 

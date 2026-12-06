@@ -93,4 +93,8 @@
     intel-media-driver
   ];
 
+  systemd.services.NetworkManager.path = with pkgs; [
+    bash
+    hostname
+  ];
 }
