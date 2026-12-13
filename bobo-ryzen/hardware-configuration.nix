@@ -23,7 +23,7 @@
 
   boot.lanzaboote = {
     measuredBoot = {
-      enable = false;
+      enable = lib.mkForce false;
     };
   };
 
