@@ -9,10 +9,10 @@
 
   services.fwupd.enable = true;
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=1G
-  '';
-  services.journald.rateLimitInterval = "0";
+  services.journald.settings.Journal = {
+    SystemMaxUse = "1G";
+    RateLimitIntervalSec = 0;
+  };
 
   services.fstrim.enable = true;
   systemd.services.fstrim.after = [ "nix-optimise.service" ];

@@ -20,9 +20,9 @@
 
       bluetooth-battery-meter
       preserve-battery-health
-      custom-reboot
+      # custom-reboot
       papershell
-      restart-to
+      # restart-to
     ];
 
   services.desktopManager.gnome.sessionPath = with pkgs; [
